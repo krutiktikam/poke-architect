@@ -1,9 +1,17 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { Plus, Info, Crown, Settings2, Check, X, MapPin, Package } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { useVersion } from '../context/useVersion';
+import { useLearnset } from '../api/learnsets';
+import {
+  buildGroupedLearnsetOptions,
+  formatMoveName,
+  getIllegalMoveOption,
+  getLearnsetHintText,
+} from './Builder/moveOptions';
 import { Sheet } from './ui/Sheet';
 import type { Pokemon } from '../types';
 
@@ -56,6 +64,34 @@ const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, onAdd, isAdded, disa
   const [isEncounterOpen, setIsEncounterOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isBagOpen, setIsBagOpen] = useState(false);
+
+  const { selectedVersion } = useVersion();
+  const versionGroupIdentifier = selectedVersion?.version_group_identifier ?? null;
+  const isGameSelected = Boolean(selectedVersion && versionGroupIdentifier);
+
+  // Fetch learnset ONLY when the inline Loadout Config panel is open and a game is selected
+  const {
+    data: learnsetData,
+    isLoading: learnsetIsLoading,
+    isError: learnsetIsError,
+  } = useLearnset(
+    pokemon.id,
+    isConfiguring ? versionGroupIdentifier : null
+  );
+
+  const groupedLearnset = useMemo(
+    () => (isConfiguring && isGameSelected ? buildGroupedLearnsetOptions(learnsetData) : null),
+    [isConfiguring, isGameSelected, learnsetData]
+  );
+
+  const gameName = selectedVersion?.name ?? 'selected game';
+  const learnsetHintText = getLearnsetHintText({
+    isGameSelected,
+    isLoading: learnsetIsLoading,
+    isError: learnsetIsError,
+    learnsetData,
+    gameName,
+  });
 
   const isLegendary = pokemon.is_legendary || pokemon.is_mythical;
   const primaryType = pokemon.type1.toLowerCase();
@@ -231,25 +267,54 @@ const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, onAdd, isAdded, disa
 
               <div className="space-y-1 mt-2">
                 <label className="block text-[9px] font-black uppercase tracking-wider text-slate-400">Moves (Max 4)</label>
-                {selectedMoveIds.map((moveId, idx) => (
-                  <select
-                    key={idx}
-                    value={moveId ?? ''}
-                    onChange={(e) => {
-                      const newMoves = [...selectedMoveIds];
-                      newMoves[idx] = e.target.value ? parseInt(e.target.value, 10) : null;
-                      setSelectedMoveIds(newMoves);
-                    }}
-                    className="w-full px-2 py-1 bg-slate-900/80 text-white text-xs rounded-lg border border-white/10 focus:outline-none focus:ring-1 focus:ring-indigo-500 capitalize mb-1"
-                  >
-                    <option value="">-- Move Slot {idx + 1} --</option>
-                    {movesData?.map((m) => (
-                      <option key={m.id} value={m.id} className="bg-slate-900 text-white capitalize">
-                        {m.name.replace('-', ' ')}
-                      </option>
-                    ))}
-                  </select>
-                ))}
+                {learnsetHintText && (
+                  <p className="text-[10px] text-slate-400 leading-tight">{learnsetHintText}</p>
+                )}
+                {selectedMoveIds.map((moveId, idx) => {
+                  const illegalOption = getIllegalMoveOption(
+                    moveId,
+                    groupedLearnset,
+                    movesData,
+                    gameName
+                  );
+
+                  return (
+                    <select
+                      key={idx}
+                      value={moveId ?? ''}
+                      onChange={(e) => {
+                        const newMoves = [...selectedMoveIds];
+                        newMoves[idx] = e.target.value ? parseInt(e.target.value, 10) : null;
+                        setSelectedMoveIds(newMoves);
+                      }}
+                      className="w-full px-2 py-1 bg-slate-900/80 text-white text-xs rounded-lg border border-white/10 focus:outline-none focus:ring-1 focus:ring-indigo-500 capitalize mb-1"
+                    >
+                      <option value="">-- Move Slot {idx + 1} --</option>
+                      {illegalOption && (
+                        <option value={illegalOption.id} className="bg-slate-900 text-amber-300 capitalize">
+                          {illegalOption.label}
+                        </option>
+                      )}
+                      {groupedLearnset ? (
+                        groupedLearnset.groups.map((group) => (
+                          <optgroup key={group.label} label={group.label} className="bg-slate-900 text-slate-300">
+                            {group.moves.map((opt) => (
+                              <option key={opt.id} value={opt.id} className="bg-slate-900 text-white capitalize">
+                                {opt.label}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))
+                      ) : (
+                        movesData?.map((m) => (
+                          <option key={m.id} value={m.id} className="bg-slate-900 text-white capitalize">
+                            {formatMoveName(m.name)}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  );
+                })}
               </div>
 
               <button

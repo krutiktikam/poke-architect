@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Move selects in the card's loadout panel are now filtered by the selected game
+
 ### Security
 - **Centralized `SECRET_KEY` Enforcement**: Added `backend/config.py` to enforce a non-default `SECRET_KEY` when `RENDER` is set or `ENVIRONMENT=production` (raising `RuntimeError` at import), and generating an ephemeral `secrets.token_urlsafe(48)` key in local development. Removed hardcoded secret fallbacks from `backend/main.py` and `backend/auth.py`.
 - **Protected Team Export Endpoint**: Secured `GET /api/analytics/export/teams` with `Depends(auth.get_current_user)`, scoped results to the caller's own `SavedTeam` rows, and removed per-row `User` lookups while keeping `/api/analytics/export/pokemon` public.
