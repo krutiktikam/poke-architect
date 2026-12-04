@@ -120,7 +120,7 @@ backend/
 ├── main.py                 # App entry point, middleware assembly, root routers
 ├── ml_recommender.py       # Heuristic machine learning team recommender
 ├── requirements-dev.txt    # Pinned test & lint dependencies (pytest, httpx, ruff)
-├── requirements.txt        # Production runtime dependencies
+├── requirements.txt        # Redirects (-r ../requirements.txt) to root requirements.txt
 ├── schemas.py              # Pydantic request/response schemas
 ├── start.py                # Production entry script executing migrations on boot
 ├── teams.py                # Team persistence, sharing, and battle simulations
@@ -135,11 +135,11 @@ backend/
 `tests/conftest.py` automatically binds `DATABASE_URL` to a temporary SQLite file before `backend.main` or `backend.database` can be imported. A runtime guard immediately aborts the test run if `engine.url` is not SQLite.
 
 ### 2. Render Deployment Commands
-Render web services execute the command declared in `render.yaml` and `Procfile`:
+Deployment is configured directly in the Render dashboard (`render.yaml` is reference documentation only; no Blueprint is attached):
 ```bash
-alembic -c backend/alembic.ini upgrade head && gunicorn -w 1 -k uvicorn.workers.UvicornWorker backend.main:app
+python -m alembic -c backend/alembic.ini upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port $PORT
 ```
-Migrations run automatically on boot before traffic is served.
+Migrations run automatically on boot before traffic is served. See `docs/DEPLOYMENT.md` for the full rollout and rollback runbook.
 
 ### 3. PostgreSQL URL Dialect Normalization
 Cloud providers like Render and Supabase often format database connection strings with the legacy `postgres://` scheme. `backend/database.py` automatically normalizes this to `postgresql://` and enforces `sslmode=require` as required by SQLAlchemy 2.0.

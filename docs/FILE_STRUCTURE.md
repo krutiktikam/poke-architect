@@ -45,7 +45,7 @@ poke_architect/
 │   ├── main.py # FastAPI application entry point, CORS config, and root routes
 │   ├── ml_recommender.py # Machine learning recommendation heuristic engine for team composition
 │   ├── requirements-dev.txt # Pinned development and testing dependencies (pytest, httpx, ruff)
-│   ├── requirements.txt # Pinned production dependencies (FastAPI, SQLAlchemy, uvicorn, etc.)
+│   ├── requirements.txt # Redirects (-r ../requirements.txt) to the root requirements.txt
 │   ├── schemas.py # Pydantic models for request validation and response serialization
 │   ├── start.py # Production boot script running Alembic migrations before starting Uvicorn
 │   ├── teams.py # Team persistence, public sharing, and team battle comparison endpoints
@@ -130,11 +130,10 @@ poke_architect/
 ├── .gitignore # Exclusion rules for local environments, build artifacts, and databases
 ├── ARCHITECTURE.md # High-level architectural overview linking to detailed system design docs
 ├── DEBUG_SUMMARY.txt
-├── Procfile # Deployment declaration for Render / PaaS web service execution
 ├── README.md # Primary project encyclopedia, quickstart guide, endpoint listing, and verification
 ├── package-lock.json
 ├── package.json
-├── render.yaml # Render blueprint declaring API web service, build/start commands, and environment
+├── render.yaml # Reference-only mirror of Render dashboard configuration (no Blueprint attached)
 ├── requirements.txt
 └── start.py
 ```
