@@ -1,6 +1,6 @@
 # ⚔️ PokéArchitect
 
-**PokéArchitect** is a high-fidelity, mathematically optimized Pokémon Encyclopedia and Battle Analytics platform. Evolving from an advanced competitive team builder into a full game-aware compendium, PokéArchitect unifies comprehensive mainline game data—including over 114,000 wild encounter records, multi-branching evolution graphs, 2,200+ items organized by bag pocket, and game-version filtering—with deep battle diagnostics, archetype detection, and win-probability simulation.
+**PokéArchitect** is a Pokémon Encyclopedia and Battle Analytics platform. Evolving from a competitive team builder into a game-aware compendium, PokéArchitect unifies mainline game data—including over 114,000 wild encounter records, multi-branching evolution graphs, 2,200+ items organized by bag pocket, and game-version filtering—with rule-based team diagnostics, archetype detection, and a heuristic win-probability estimate.
 
 ---
 
@@ -12,6 +12,7 @@
 | **Phase 2** | High-Performance CSV Ingestion & Preflight Validation | `Complete` ✅ |
 | **Phase 3** | Extended FastAPI Routers, Indexes & ETag Caching | `Complete` ✅ |
 | **Phase 4** | Frontend Game-Aware Views, Evolution Trees & Item Drawers | `In Progress` ⏳ (NEXT) |
+| **Phase 4a** | Version-group learnsets + game-aware move picker | `Complete` ✅ |
 | **Phase 5** | Mobile (Capacitor) & Desktop (Tauri) Distribution | `Planned` 📋 |
 
 ---
@@ -34,6 +35,7 @@ The platform is backed by an exhaustive, verified dataset imported from PokéAPI
 | **Item Categories** | 54 | Granular item categorizations mapped into canonical player bag pockets |
 | **Game Versions** | 53 | Mainline game releases (Red, Blue, Emerald, Platinum, Scarlet, Violet...) |
 | **Version Groups** | 32 | Clustered release editions sharing encounter distributions and mechanics |
+| **Move Learnsets** | 580,682 | per-version-group learnsets across 12 learn methods; form-specific learnsets are deferred |
 
 ---
 
@@ -55,7 +57,7 @@ PokéArchitect follows a modern client-server architecture. For detailed archite
 
 **Overview**:
 - **Frontend**: React (TypeScript) + Vite + Tailwind CSS
-- **Backend**: FastAPI (Python 3.9+) + SQLAlchemy 2.x
+- **Backend**: FastAPI (Python 3.11+, production runs 3.11) + SQLAlchemy 2.x
 - **Database**: PostgreSQL (Supabase / Render in Production) / SQLite (Local Development)
 - **Deployment**: Frontend on Vercel, Backend on Render
 
@@ -89,7 +91,7 @@ The system analyzes teams across three dimensions:
 - `frontend/`: React application, UI components, and state management
 - `scripts/`: Data ETL pipelines and database management tools
 - `ARCHITECTURE.md`: Detailed system architecture documentation
-- `Procfile` & `render.yaml`: Production deployment configurations
+- `render.yaml` & `docs/DEPLOYMENT.md`: Production deployment reference (deployment is configured in the Render dashboard; no Blueprint attached)
 
 ---
 
@@ -97,7 +99,7 @@ The system analyzes teams across three dimensions:
 
 ### Prerequisites
 - Node.js (v18+)
-- Python (v3.9+)
+- Python (3.11+; production runs 3.11)
 - Git
 
 ### Backend Setup
@@ -158,6 +160,9 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 
    # Or run specific stages individually:
    python scripts/populate_extended.py --stages items,item_flags,item_effects,berries,locations,encounters,evolutions
+
+   # OPT-IN learnsets stage (excluded from --all; requires `pokemon` and `moves` seeded first, e.g. `python -m scripts.populate_moves_natures`):
+   python scripts/populate_extended.py --learnsets
    ```
    > [!NOTE]
    > **Held-Item Picker Definition (`is_holdable`)**: In PokéArchitect, `is_holdable` means "worth offering in a held-item picker" (items with tactical/combat effects in battle), rather than PokéAPI's bag-attachment flag. The rule evaluates:
@@ -176,6 +181,7 @@ VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ### Backend
 - `python start.py` - Start the development server (FastAPI + Uvicorn)
 - `python scripts/populate_extended.py --all --ref master` - Run complete CSV ingestion pipeline
+- `python scripts/populate_extended.py --learnsets` - OPT-IN learnsets ingestion (excluded from `--all`; requires `pokemon` and `moves` seeded first, e.g. `python -m scripts.populate_moves_natures`)
 - `python scripts/populate_extended.py --item-flags` - Ingest/update battle-holdable item flags (`is_holdable`)
 - `python -m pytest` - Run automated test suite (API Phase 3, ingestion unit & integration tests)
 - `pip install -r backend/requirements.txt` - Install backend Python dependencies
@@ -197,6 +203,7 @@ Interactive Swagger UI documentation is available at `/docs` when the backend is
 ### Encyclopedia & Game-Aware Endpoints (Cached with HTTP 304 ETags)
 - `GET /api/pokemon/{id}/encounters` - Wild encounters grouped by location area and game version with active conditions
 - `GET /api/pokemon/{id}/evolutions` - Full branching evolution chain, triggers (level, trade, item), and requirements
+- `GET /api/pokemon/{id}/moves?version_group=&method=` - Per-version-group move learnsets (`version_group` required, e.g. `red-blue`; optional `method` filter)
 - `GET /api/locations` - Paginated locations with region filtering (`limit`, `offset`, `region_id`)
 - `GET /api/locations/{id}` - Location details with location areas and wild encounter distributions
 - `GET /api/items/pockets` - Canonical item pockets containing grouped item categories and items (including `is_holdable` flag and short effect summary)
@@ -239,25 +246,28 @@ Interactive Swagger UI documentation is available at `/docs` when the backend is
 
 ---
 
+## 🔒 Security
+
+See [docs/security-hardening.md](docs/security-hardening.md) for current backend security controls (`SECRET_KEY` enforcement, authenticated team exports, explicit CORS allowlists, sanitized 500 error responses, PostgreSQL RLS) and planned follow-up work.
+
+---
+
 ## 🧪 Testing
 
 The project includes unit, integration, and API tests covering database models, ETag caching semantics, and CSV ingestion:
 
 ### Running Backend Tests
 ```bash
-# Run all tests with pytest
+# Default suite
 python -m pytest
 
-# Run specific test suites:
-python -m pytest tests/test_api_phase3.py
-python -m pytest tests/test_populate_extended.py
+# Data checks (require a locally ingested pokemon.db)
+python -m pytest -m data
 ```
-*Current test suite: 26 passed test cases covering Phase 3 routers, caching behaviors, and preflight validation.*
 
 ### Running Frontend Tests
 ```bash
-cd frontend
-npm test
+cd frontend && npm test
 ```
 
 ---

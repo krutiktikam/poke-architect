@@ -8,7 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Pinned root `requirements.txt` (`==`) to match production deploy versions (including explicit `starlette==1.10.0`) and converted `backend/requirements.txt` to `-r ../requirements.txt`
+- Removed `Procfile`, synced `render.yaml` as reference-only dashboard documentation, and removed unused `PokemonConfigurator` component and its test
 - Move selects in the card's loadout panel are now filtered by the selected game
+
+### Added
+- Migration `0006_enable_rls_postgres.py` to enable Row Level Security on all public PostgreSQL tables
+- Production deployment runbook in `docs/DEPLOYMENT.md` and updated `README.md` / `backend/README.md` to match live configuration and datasets
 
 ### Security
 - **Centralized `SECRET_KEY` Enforcement**: Added `backend/config.py` to enforce a non-default `SECRET_KEY` when `RENDER` is set or `ENVIRONMENT=production` (raising `RuntimeError` at import), and generating an ephemeral `secrets.token_urlsafe(48)` key in local development. Removed hardcoded secret fallbacks from `backend/main.py` and `backend/auth.py`.
