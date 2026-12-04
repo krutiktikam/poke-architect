@@ -1,14 +1,27 @@
+# REFERENCE ONLY: this service is configured in the Render dashboard and no Blueprint is attached; keep this file in sync by hand
 services:
   - type: web
     name: poke-architect-api
     plan: free
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: alembic -c backend/alembic.ini upgrade head && gunicorn -w 1 -k uvicorn.workers.UvicornWorker backend.main:app
+    startCommand: python -m alembic -c backend/alembic.ini upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: SECRET_KEY
+        sync: false
       - key: ALLOWED_ORIGINS
-        value: "*"
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: APP_API_VERSION
+        sync: false
       - key: PYTHON_VERSION
         value: 3.11.0
