@@ -1,5 +1,6 @@
 """Security regression tests for auth, exports, error handling, CORS, and secret loading."""
 
+import logging
 import csv
 import io
 import os
@@ -152,7 +153,9 @@ def test_cors_preflight_blocks_evil_vercel_preview(client: TestClient):
 
 
 def test_allowed_origins_ignores_wildcard(caplog):
-    with caplog.at_level("WARNING"):
+    # Alembic's fileConfig() (run by other tests) can disable existing loggers; re-enable ours.
+    logging.getLogger("backend.config").disabled = False
+    with caplog.at_level("WARNING", logger="backend.config"):
         origins = get_allowed_origins("*, https://custom.example.com")
 
     assert "*" not in origins
