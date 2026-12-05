@@ -153,6 +153,13 @@ def get_regions(db: Session = Depends(get_db)):
     return db.scalars(stmt).all()
 
 
+def _display_name(identifier: str, name: Optional[str]) -> Optional[str]:
+    """Append ' (Japan)' to Japan-only version identifiers unless already present."""
+    if identifier and identifier.endswith("-japan") and name is not None and "Japan" not in name:
+        return f"{name} (Japan)"
+    return name
+
+
 @router.get("/versions", response_model=List[VersionResponse])
 def get_versions(db: Session = Depends(get_db)):
     """
@@ -175,7 +182,7 @@ def get_versions(db: Session = Depends(get_db)):
         VersionResponse(
             id=r.id,
             identifier=r.identifier,
-            name=r.name,
+            name=_display_name(r.identifier, r.name),
             version_group_id=r.version_group_id,
             version_group=r.version_group,
             version_group_identifier=r.version_group,
