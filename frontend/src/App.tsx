@@ -25,6 +25,10 @@ import Analytics from './pages/Analytics';
 import AuthCallback from './pages/AuthCallback';
 import Compendium from './pages/Compendium';
 
+const StyleGuide = import.meta.env.DEV
+  ? React.lazy(() => import('./pages/StyleGuide'))
+  : null;
+
 axios.defaults.withCredentials = true;
 
 // Wrapper component to handle TeamDock visibility, data version watcher, and context
@@ -65,6 +69,16 @@ const AppContent: React.FC = () => {
           <Route path="/profile" element={<Profile />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/compendium" element={<Compendium />} />
+          {import.meta.env.DEV && StyleGuide && (
+            <Route
+              path="/styleguide"
+              element={
+                <React.Suspense fallback={null}>
+                  <StyleGuide />
+                </React.Suspense>
+              }
+            />
+          )}
         </Routes>
       </main>
 
