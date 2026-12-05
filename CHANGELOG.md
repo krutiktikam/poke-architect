@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move selects in the card's loadout panel are now filtered by the selected game
 
 ### Added
+- Design-system foundation (tokens, themes, primitives, dev-only `/styleguide`); page title fixed
 - Migration `0006_enable_rls_postgres.py` to enable Row Level Security on all public PostgreSQL tables
 - Production deployment runbook in `docs/DEPLOYMENT.md` and updated `README.md` / `backend/README.md` to match live configuration and datasets
 

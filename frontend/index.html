@@ -4,7 +4,29 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>PokéArchitect</title>
+    <meta
+      name="description"
+      content="PokéArchitect is a Pokémon encyclopedia and team analytics workspace for exploring encounters, evolutions, learnsets, and type coverage."
+    />
+    <meta name="theme-color" content="#0f111a" />
+    <meta property="og:title" content="PokéArchitect" />
+    <meta
+      property="og:description"
+      content="PokéArchitect is a Pokémon encyclopedia and team analytics workspace for exploring encounters, evolutions, learnsets, and type coverage."
+    />
+    <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('pa-theme');
+          document.documentElement.dataset.theme =
+            t === 'light' || t === 'dark' ? t : 'dark';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
