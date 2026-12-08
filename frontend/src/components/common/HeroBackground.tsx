@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useContext } from 'react';
 import { useVisualQuality } from '../../context/useVisualQuality';
+import { ThemeContextInstance } from '../../context/ThemeContext.types';
 
 /**
  * How to plug in a 3D/WebGL Canvas:
@@ -25,6 +26,7 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
   children,
 }) => {
   const { resolvedQuality } = useVisualQuality();
+  const theme = useContext(ThemeContextInstance)?.theme ?? 'dark';
   const [isVisible, setIsVisible] = useState(() =>
     typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true
   );
@@ -39,6 +41,10 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
+
+  if (theme === 'light') {
+    return null;
+  }
 
   const shouldRenderCanvas = resolvedQuality === 'high' && isVisible;
   const ActiveCanvas = CanvasComponent || DefaultLazyCanvas;
