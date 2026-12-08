@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sun, Moon, X } from 'lucide-react';
+import { Sun, Moon, X, Search, Filter } from 'lucide-react';
 import { useTheme } from '../context/useTheme';
 import { POKEMON_TYPES } from '../design/typeStyles';
 import { useMotionSafe } from '../design/motion';
 import { Button } from '../components/ui/Button';
 import { TypeChip } from '../components/ui/TypeChip';
 import { DexCard } from '../components/ui/DexCard';
+import { StatBar } from '../components/ui/StatBar';
+import { SearchField } from '../components/ui/SearchField';
+import { SelectField } from '../components/ui/SelectField';
 
 const SWATCHES = [
   { token: '--color-page', label: 'Page', className: 'bg-page' },
@@ -64,6 +67,8 @@ const StyleGuide: React.FC = () => {
   const { popIn, listStagger } = useMotionSafe();
   const [addedIds, setAddedIds] = useState<number[]>([25]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sampleSearch, setSampleSearch] = useState('');
+  const [sampleType, setSampleType] = useState('');
 
   const toggleAdded = (id: number) => {
     setAddedIds((prev) =>
@@ -209,6 +214,46 @@ const StyleGuide: React.FC = () => {
               />
             ))}
           </motion.div>
+        </section>
+
+        {/* StatBar, SearchField & SelectField Primitives */}
+        <section
+          aria-labelledby="sg-inputs"
+          className="bg-surface border border-line rounded-[var(--radius-card)] p-6 shadow-[var(--shadow-card)] space-y-6"
+        >
+          <h2 id="sg-inputs" className="text-xl font-bold m-0">
+            Stat Bars & Form Fields
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <StatBar label="HP" value={90} max={255} />
+              <StatBar label="ATK" value={134} max={190} />
+              <StatBar label="DEF" value={95} max={230} />
+              <StatBar label="SPD" value={100} max={200} />
+            </div>
+            <div className="space-y-4">
+              <SearchField
+                label="Search Filter"
+                aria-label="Search sample Pokémon"
+                icon={Search}
+                placeholder="Search encyclopedia..."
+                value={sampleSearch}
+                onChange={(e) => setSampleSearch(e.target.value)}
+              />
+              <SelectField
+                label="Type Filter"
+                aria-label="Filter sample by type"
+                icon={Filter}
+                placeholder="All Types"
+                value={sampleType}
+                onChange={(e) => setSampleType(e.target.value)}
+                options={POKEMON_TYPES.map((t) => ({
+                  value: t,
+                  label: t.charAt(0).toUpperCase() + t.slice(1),
+                }))}
+              />
+            </div>
+          </div>
         </section>
 
         {/* Sheet-Free Pop-In Modal Demo */}

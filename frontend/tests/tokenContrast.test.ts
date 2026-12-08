@@ -94,27 +94,45 @@ describe('CSS token WCAG contrast', () => {
     }
   });
 
-  it('enforces >= 4.5:1 contrast for all 18 type ink/bg and solid chip pairs in light theme', () => {
+  it('enforces >= 4.5:1 contrast for all 18 type ink/bg and solid chip pairs in both light and dark themes', () => {
+    const rawDarkVars = parseBlockVariables(extractThemeBlock(cssContent, /\[data-theme="dark"\]\s*\{/));
+
     for (const typeName of POKEMON_TYPES) {
-      const bg = lightVars[`--type-${typeName}-bg`];
-      const ink = lightVars[`--type-${typeName}-ink`];
-      const solid = lightVars[`--type-${typeName}-solid`];
-      const solidInk = lightVars[`--type-${typeName}-solid-ink`];
+      for (const [themeName, vars, checkExplicitDark] of [
+        ['light', lightVars, false],
+        ['dark', darkVars, true],
+      ] as const) {
+        const bg = vars[`--type-${typeName}-bg`];
+        const ink = vars[`--type-${typeName}-ink`];
+        const solid = vars[`--type-${typeName}-solid`];
+        const solidInk = vars[`--type-${typeName}-solid-ink`];
 
-      expect(bg, `missing --type-${typeName}-bg`).toBeDefined();
-      expect(ink, `missing --type-${typeName}-ink`).toBeDefined();
-      expect(solid, `missing --type-${typeName}-solid`).toBeDefined();
-      expect(solidInk, `missing --type-${typeName}-solid-ink`).toBeDefined();
+        if (checkExplicitDark) {
+          expect(
+            rawDarkVars[`--type-${typeName}-bg`],
+            `missing explicit dark --type-${typeName}-bg`
+          ).toBeDefined();
+          expect(
+            rawDarkVars[`--type-${typeName}-ink`],
+            `missing explicit dark --type-${typeName}-ink`
+          ).toBeDefined();
+        }
 
-      expect(
-        contrastRatio(ink, bg),
-        `${typeName} ink on pastel bg`
-      ).toBeGreaterThanOrEqual(4.5);
+        expect(bg, `missing ${themeName} --type-${typeName}-bg`).toBeDefined();
+        expect(ink, `missing ${themeName} --type-${typeName}-ink`).toBeDefined();
+        expect(solid, `missing ${themeName} --type-${typeName}-solid`).toBeDefined();
+        expect(solidInk, `missing ${themeName} --type-${typeName}-solid-ink`).toBeDefined();
 
-      expect(
-        contrastRatio(solidInk, solid),
-        `${typeName} chip ink on solid fill`
-      ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(ink, bg),
+          `${themeName} ${typeName} ink on bg`
+        ).toBeGreaterThanOrEqual(4.5);
+
+        expect(
+          contrastRatio(solidInk, solid),
+          `${themeName} ${typeName} chip ink on solid fill`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });
