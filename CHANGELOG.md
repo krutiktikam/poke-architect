@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Rebuilt `Pokedex.tsx` view layer using theme tokens (`DexCard`, `StatBar`, `SearchField`, `SelectField`) with dark-theme type tint support, error/retry panel and `TeamDock` bottom padding clearance, and disabled `HeroBackground` rendering in light theme (with safe dark fallback outside `ThemeProvider`)
 - Japan-only game releases are labeled '(Japan)' in /api/versions so the game dropdown no longer shows duplicate Red/Blue entries
 - Pinned root `requirements.txt` (`==`) to match production deploy versions (including explicit `starlette==1.10.0`) and converted `backend/requirements.txt` to `-r ../requirements.txt`
 - Removed `Procfile`, synced `render.yaml` as reference-only dashboard documentation, and removed unused `PokemonConfigurator` component and its test
