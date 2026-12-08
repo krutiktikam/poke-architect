@@ -51,4 +51,40 @@ describe('DexCard primitive', () => {
     const addedBtn = screen.getByRole('button', { name: /in roster/i });
     expect(addedBtn).toBeDisabled();
   });
+
+  it('renders extended props (region, stats, total, custom labels, secondaryActions, children) and ink border on primary Button', () => {
+    render(
+      <DexCard
+        id={25}
+        name="Pikachu"
+        types={['electric']}
+        spriteUrl="https://example.com/25.png"
+        region="kanto"
+        total={320}
+        stats={[
+          { label: 'HP', value: 35, max: 255 },
+          { label: 'SPD', value: 90, max: 200 },
+        ]}
+        onAdd={vi.fn()}
+        addLabel="Add to team"
+        addedLabel="In team"
+        secondaryActions={<button type="button">Compare</button>}
+        badge={<span>Starter</span>}
+      >
+        <div>Expandable slot</div>
+      </DexCard>
+    );
+
+    expect(screen.getByText('kanto')).toBeInTheDocument();
+    expect(screen.getByText('Starter')).toBeInTheDocument();
+    expect(screen.getByText('320')).toBeInTheDocument();
+    expect(screen.getByText('Expandable slot')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'HP' })).toHaveAttribute('aria-valuenow', '35');
+    expect(screen.getByRole('meter', { name: 'SPD' })).toHaveAttribute('aria-valuenow', '90');
+    expect(screen.getByRole('button', { name: 'Compare' })).toBeInTheDocument();
+
+    const addBtn = screen.getByRole('button', { name: /add to team/i });
+    expect(addBtn.className).toContain('border');
+    expect(addBtn.className).toContain('border-ink');
+  });
 });

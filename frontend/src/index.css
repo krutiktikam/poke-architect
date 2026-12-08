@@ -170,6 +170,61 @@
     --color-sprite-well: #FFFFFF;
     --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
     --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+    /* Dark-mode Type Tints (explicit hex, >= 4.5:1 contrast with ink) */
+    --type-normal-bg: #262830;
+    --type-normal-ink: #E5E7EB;
+
+    --type-fire-bg: #331C19;
+    --type-fire-ink: #FED7CC;
+
+    --type-water-bg: #19273C;
+    --type-water-ink: #DBEAFE;
+
+    --type-electric-bg: #312914;
+    --type-electric-ink: #FEF08A;
+
+    --type-grass-bg: #182E22;
+    --type-grass-ink: #D1FAE5;
+
+    --type-ice-bg: #162E36;
+    --type-ice-ink: #CFFAFE;
+
+    --type-fighting-bg: #34191D;
+    --type-fighting-ink: #FECACA;
+
+    --type-poison-bg: #2B1B38;
+    --type-poison-ink: #E9D5FF;
+
+    --type-ground-bg: #302517;
+    --type-ground-ink: #FDE68A;
+
+    --type-flying-bg: #20223E;
+    --type-flying-ink: #E0E7FF;
+
+    --type-psychic-bg: #35192B;
+    --type-psychic-ink: #FCE7F3;
+
+    --type-bug-bg: #242F17;
+    --type-bug-ink: #ECFCCB;
+
+    --type-rock-bg: #2D2719;
+    --type-rock-ink: #FEF3C7;
+
+    --type-ghost-bg: #241C3A;
+    --type-ghost-ink: #EDE9FE;
+
+    --type-dragon-bg: #1C2142;
+    --type-dragon-ink: #E0E7FF;
+
+    --type-dark-bg: #242026;
+    --type-dark-ink: #E7E5E4;
+
+    --type-steel-bg: #1E2733;
+    --type-steel-ink: #E2E8F0;
+
+    --type-fairy-bg: #341B2D;
+    --type-fairy-ink: #FCE7F3;
   }
 
   body {

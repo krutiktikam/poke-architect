@@ -29,6 +29,10 @@ describe('StyleGuide page', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(screen.getByRole('heading', { name: /PokéArchitect Style Guide/i })).toBeInTheDocument();
     expect(screen.getByText('--color-accent')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Stat Bars & Form Fields/i })).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'HP' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /search sample pokémon/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /filter sample by type/i })).toBeInTheDocument();
 
     const darkResults = await axe(container);
     expect(darkResults).toHaveNoViolations();
