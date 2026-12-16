@@ -11,7 +11,10 @@ import { useTeam } from './context/useTeam';
 import { AuthProvider } from './context/AuthContext';
 import { VersionProvider } from './context/VersionContext';
 import { VisualQualityProvider } from './context/VisualQualityContext';
-import Header from './components/Header';
+import { SidebarProvider } from './context/SidebarContext';
+import { useSidebar } from './context/useSidebar';
+import Sidebar from './components/layout/Sidebar';
+import MobileTopBar from './components/layout/MobileTopBar';
 import TeamDock from './components/TeamDock';
 import ServerStatusNotice from './components/common/ServerStatusNotice';
 import HeroBackground from './components/common/HeroBackground';
@@ -32,8 +35,9 @@ const StyleGuide = import.meta.env.DEV
 axios.defaults.withCredentials = true;
 
 // Wrapper component to handle TeamDock visibility, data version watcher, and context
-const AppContent: React.FC = () => {
+export const AppContent: React.FC = () => {
   const { team, removeFromTeam } = useTeam();
+  const { collapsed } = useSidebar();
 
   useEffect(() => {
     // Check data version on mount
@@ -51,36 +55,50 @@ const AppContent: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen pb-32">
+    <div
+      className="app-shell min-h-screen"
+      data-sidebar={collapsed ? 'collapsed' : 'expanded'}
+    >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-[var(--radius-control)] focus:bg-accent focus:text-accent-ink focus:font-semibold focus:shadow-[var(--shadow-elevated)] focus:outline-none focus:ring-2 focus:ring-focus"
+      >
+        Skip to main content
+      </a>
+
       {/* Dynamic / Low-Power Adaptive Background */}
       <HeroBackground />
 
-      <Header />
+      <Sidebar />
 
-      <main className="relative z-10">
-        <Routes>
-          <Route path="/" element={<Builder />} />
-          <Route path="/builder" element={<Builder />} />
-          <Route path="/analysis" element={<Analysis />} />
-          <Route path="/pokedex" element={<Pokedex />} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/leaderboard" element={<Leaderboard />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/compendium" element={<Compendium />} />
-          {import.meta.env.DEV && StyleGuide && (
-            <Route
-              path="/styleguide"
-              element={
-                <React.Suspense fallback={null}>
-                  <StyleGuide />
-                </React.Suspense>
-              }
-            />
-          )}
-        </Routes>
-      </main>
+      <div className="md:pl-[var(--sidebar-w)] transition-[padding] duration-[var(--duration-normal)] ease-[var(--ease-out)] motion-reduce:transition-none">
+        <MobileTopBar />
+
+        <main id="main-content" tabIndex={-1} className="relative z-10 pb-32 outline-none">
+          <Routes>
+            <Route path="/" element={<Builder />} />
+            <Route path="/builder" element={<Builder />} />
+            <Route path="/analysis" element={<Analysis />} />
+            <Route path="/pokedex" element={<Pokedex />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/compendium" element={<Compendium />} />
+            {import.meta.env.DEV && StyleGuide && (
+              <Route
+                path="/styleguide"
+                element={
+                  <React.Suspense fallback={null}>
+                    <StyleGuide />
+                  </React.Suspense>
+                }
+              />
+            )}
+          </Routes>
+        </main>
+      </div>
 
       <TeamDock
         team={team}
@@ -114,7 +132,9 @@ function App() {
             <AuthProvider>
               <TeamProvider>
                 <Router>
-                  <AppContent />
+                  <SidebarProvider>
+                    <AppContent />
+                  </SidebarProvider>
                 </Router>
               </TeamProvider>
             </AuthProvider>

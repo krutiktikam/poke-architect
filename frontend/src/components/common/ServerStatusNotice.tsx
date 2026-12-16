@@ -35,7 +35,7 @@ export const ServerStatusNotice: React.FC = () => {
   const showWakingNotice = isFetching > 0 && isWakingServer;
 
   return (
-    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2">
+    <div className="fixed bottom-24 left-[calc(var(--sidebar-w,0px)+(100vw-var(--sidebar-w,0px))/2)] -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2">
       <AnimatePresence>
         {!isOnline && (
           <motion.div

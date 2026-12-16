@@ -144,11 +144,11 @@ const Pokedex = () => {
           </Button>
         </div>
       ) : (
-        <section aria-labelledby="pokedex-results-heading">
+        <section aria-labelledby="pokedex-results-heading" className="@container">
           <h2 id="pokedex-results-heading" className="sr-only">
             Pokémon Results
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-6">
             {pokemonList.map((pokemon) => {
               const isAdded = team.some((p) => p.id === pokemon.id);
               const total =
