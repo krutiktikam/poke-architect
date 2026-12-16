@@ -3,8 +3,26 @@ import { Sparkles, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVisualQuality } from '../../context/useVisualQuality';
 import type { QualityMode } from '../../context/VisualQuality.utils';
+import type { SelectorPlacement } from './GameVersionSelector';
 
-export const VisualQualityToggle: React.FC = () => {
+export interface VisualQualityToggleProps {
+  placement?: SelectorPlacement;
+  compact?: boolean;
+  labelMode?: 'responsive' | 'always';
+}
+
+const PLACEMENT_CLASSES: Record<SelectorPlacement, string> = {
+  'bottom-end': 'right-0 mt-2',
+  'bottom-start': 'left-0 mt-2',
+  'right-start': 'left-full ml-2 top-0',
+  'right-end': 'left-full ml-2 bottom-0',
+};
+
+export const VisualQualityToggle: React.FC<VisualQualityToggleProps> = ({
+  placement = 'bottom-end',
+  compact = false,
+  labelMode = 'responsive',
+}) => {
   const { qualityMode, resolvedQuality, setQualityMode } = useVisualQuality();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -29,18 +47,51 @@ export const VisualQualityToggle: React.FC = () => {
     { mode: 'low', label: 'Low Quality', desc: 'No blurs, battery & performance saver' },
   ];
 
+  const triggerSizeClass = compact
+    ? 'w-full justify-center p-2.5'
+    : placement === 'bottom-end' && labelMode === 'responsive'
+      ? 'p-2 md:px-3 md:py-2'
+      : 'w-full justify-between px-3 py-2';
+
+  const valueText = qualityMode === 'auto' ? `Auto (${resolvedQuality})` : qualityMode;
+
   return (
     <div className="relative" ref={containerRef}>
       <button
         type="button"
         aria-label={`Visual quality mode: ${qualityMode}`}
+        title={compact ? `Visual quality: ${qualityMode}` : undefined}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="p-2 md:px-3 md:py-2 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-white transition-all text-xs font-bold flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+        className={`rounded-[var(--radius-control)] bg-panel hover:bg-card border border-line text-ink transition-colors duration-[var(--duration-fast)] text-xs font-semibold flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${triggerSizeClass}`}
       >
-        <Sparkles size={16} className={resolvedQuality === 'high' ? 'text-amber-400' : 'text-slate-400'} />
-        <span className="hidden md:inline font-mono text-[10px] uppercase text-slate-300">
-          {qualityMode === 'auto' ? `Auto (${resolvedQuality})` : qualityMode}
-        </span>
+        {!compact && labelMode === 'always' ? (
+          <>
+            <span className="flex items-center gap-2 min-w-0">
+              <Sparkles
+                size={16}
+                aria-hidden="true"
+                className={resolvedQuality === 'high' ? 'text-ink shrink-0' : 'text-ink-muted shrink-0'}
+              />
+              <span className="font-medium text-ink truncate">Visual quality</span>
+            </span>
+            <span className="font-mono text-[10px] uppercase text-ink-muted shrink-0">
+              {valueText}
+            </span>
+          </>
+        ) : (
+          <>
+            <Sparkles
+              size={16}
+              aria-hidden="true"
+              className={resolvedQuality === 'high' ? 'text-ink shrink-0' : 'text-ink-muted shrink-0'}
+            />
+            {!compact && (
+              <span className="hidden md:inline font-mono text-[10px] uppercase text-ink-muted truncate">
+                {valueText}
+              </span>
+            )}
+          </>
+        )}
       </button>
 
       <AnimatePresence>
@@ -50,9 +101,9 @@ export const VisualQualityToggle: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute right-0 mt-2 w-56 z-50 rounded-2xl bg-[#161927] border border-white/10 shadow-2xl p-2"
+            className={`absolute ${PLACEMENT_CLASSES[placement]} w-56 max-h-[calc(100dvh-2rem)] overflow-y-auto custom-scrollbar z-50 rounded-[var(--radius-card)] bg-surface border border-line shadow-[var(--shadow-elevated)] p-2`}
           >
-            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-white/5 mb-1">
+            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-ink-muted border-b border-line mb-1">
               Visual Quality
             </div>
             <div className="space-y-1">
@@ -66,17 +117,23 @@ export const VisualQualityToggle: React.FC = () => {
                       setQualityMode(opt.mode);
                       setIsOpen(false);
                     }}
-                    className={`w-full flex items-start justify-between p-2.5 rounded-xl text-left transition-colors ${
+                    className={`w-full flex items-start justify-between p-2.5 rounded-[var(--radius-control)] text-left transition-colors ${
                       isSelected
-                        ? 'bg-indigo-600/30 text-white border border-indigo-500/40'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                        ? 'bg-accent text-accent-ink'
+                        : 'text-ink hover:bg-panel'
                     }`}
                   >
                     <div>
                       <div className="text-xs font-bold">{opt.label}</div>
-                      <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                      <div
+                        className={`text-[10px] ${
+                          isSelected ? 'text-accent-ink/80' : 'text-ink-muted'
+                        }`}
+                      >
+                        {opt.desc}
+                      </div>
                     </div>
-                    {isSelected && <Check size={14} className="text-indigo-400 shrink-0 mt-0.5" />}
+                    {isSelected && <Check size={14} aria-hidden="true" className="shrink-0 mt-0.5" />}
                   </button>
                 );
               })}

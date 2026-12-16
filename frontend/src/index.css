@@ -303,3 +303,20 @@
 .nav-active-glow {
   box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
 }
+
+/* App Shell Layout Variables */
+.app-shell {
+  --sidebar-w: 0px;
+  --topbar-h: 56px;
+}
+
+@media (min-width: 48rem) {
+  .app-shell {
+    --topbar-h: 0px;
+    --sidebar-w: 248px;
+  }
+
+  .app-shell[data-sidebar="collapsed"] {
+    --sidebar-w: 72px;
+  }
+}

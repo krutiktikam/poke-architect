@@ -20,7 +20,7 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
     <motion.div
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[480px] z-40"
+      className="fixed bottom-4 left-[calc(var(--sidebar-w,0px)+(100vw-var(--sidebar-w,0px))/2)] -translate-x-1/2 w-[90%] max-w-[480px] z-40"
     >
       <div className="bg-white/[0.03] backdrop-blur-3xl border border-white/10 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.5)] rounded-[36px] p-4 md:p-6 overflow-visible relative">
         {/* Subtle Inner Glow */}

@@ -53,10 +53,10 @@ const Builder = () => {
   const hasLegendary = team.some(p => p.is_legendary || p.is_mythical);
 
   return (
-    <div className="flex h-[calc(100vh-80px)] overflow-hidden relative">
+    <div className="flex h-[calc(100dvh-var(--topbar-h))] overflow-hidden relative">
       {/* Main Content: Builder */}
       <div className="flex-grow overflow-y-auto px-4 sm:px-6 pt-8 pb-[calc(8rem+env(safe-area-inset-bottom))] relative z-10 custom-scrollbar">
-        <div className="max-w-7xl mx-auto">
+        <div className="@container max-w-7xl mx-auto">
           
           {/* Header Section */}
           <div className="mb-10">
@@ -126,7 +126,7 @@ const Builder = () => {
           ) : (
             <motion.div 
               layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+              className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4 gap-6"
             >
               <AnimatePresence>
                 {pokemonList.map(pokemon => (

@@ -80,7 +80,7 @@ test.describe('Game-Aware Workflows E2E', () => {
   }) => {
     await page.goto('/');
 
-    const versionButton = page.getByRole('button', { name: /select game version/i });
+    const versionButton = page.getByRole('button', { name: /select game version/i }).and(page.locator(':visible'));
     await expect(versionButton).toBeVisible();
 
     // Open version selector
@@ -201,7 +201,12 @@ test.describe('Game-Aware Workflows E2E', () => {
   test('low-power toggle removes canvas slot from the DOM and persists', async ({ page }) => {
     await page.goto('/');
 
-    const qualityBtn = page.getByRole('button', { name: /visual quality mode/i });
+    const openMenuBtn = page.getByRole('button', { name: /open navigation menu/i });
+    if (await openMenuBtn.isVisible()) {
+      await openMenuBtn.click();
+    }
+
+    const qualityBtn = page.getByRole('button', { name: /visual quality mode/i }).and(page.locator(':visible'));
     await expect(qualityBtn).toBeVisible();
 
     // Open quality dropdown
