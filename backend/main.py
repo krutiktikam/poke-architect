@@ -156,7 +156,7 @@ async def global_exception_handler(request, exc):
 
     return response
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health_check(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
