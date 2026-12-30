@@ -10,7 +10,15 @@ import { SearchField } from '../components/ui/SearchField';
 import { SelectField } from '../components/ui/SelectField';
 import { POKEMON_TYPES } from '../design/typeStyles';
 
-const RESULT_LIMIT = 100;
+const PAGE_SIZE = 60;
+
+function parseTotalCount(headers: Record<string, unknown> | undefined): number | null {
+  const raw = headers?.['x-total-count'];
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw === 'string' && raw.trim() === '') return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
 
 const Pokedex = () => {
   const { addToTeam, team } = useTeam();
@@ -20,6 +28,8 @@ const Pokedex = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [selectedGen, setSelectedGen] = useState<string>('');
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -27,7 +37,7 @@ const Pokedex = () => {
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, selectedType, selectedGen]);
+  }, [searchTerm, selectedType, selectedGen, page]);
 
   const fetchPokemon = async () => {
     setLoading(true);
@@ -38,10 +48,12 @@ const Pokedex = () => {
           search: searchTerm || undefined,
           type: selectedType || undefined,
           generation: selectedGen || undefined,
-          limit: RESULT_LIMIT, // Pokedex shows more at once or uses pagination
+          limit: PAGE_SIZE,
+          skip: page * PAGE_SIZE,
         },
       });
       setPokemonList(response.data);
+      setTotal(parseTotalCount(response.headers as Record<string, unknown> | undefined));
     } catch (error) {
       console.error('Error fetching pokemon:', error);
       setError(true);
@@ -59,6 +71,14 @@ const Pokedex = () => {
     setSearchTerm('');
     setSelectedType('');
     setSelectedGen('');
+    setPage(0);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const typeOptions = POKEMON_TYPES.map((t) => ({
@@ -90,7 +110,10 @@ const Pokedex = () => {
             aria-label="Search Pokémon by name"
             placeholder="Search encyclopedia..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(0);
+            }}
           />
         </form>
 
@@ -101,7 +124,10 @@ const Pokedex = () => {
             placeholder="All Types"
             options={typeOptions}
             value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
+            onChange={(e) => {
+              setSelectedType(e.target.value);
+              setPage(0);
+            }}
             containerClassName="min-w-[180px]"
           />
 
@@ -111,7 +137,10 @@ const Pokedex = () => {
             placeholder="All Gens"
             options={generationOptions}
             value={selectedGen}
-            onChange={(e) => setSelectedGen(e.target.value)}
+            onChange={(e) => {
+              setSelectedGen(e.target.value);
+              setPage(0);
+            }}
             containerClassName="min-w-[180px]"
           />
         </div>
@@ -183,11 +212,44 @@ const Pokedex = () => {
             })}
           </div>
 
-          {pokemonList.length >= RESULT_LIMIT && (
-            <p className="text-sm text-ink-muted text-center mt-8">
-              Showing the first {RESULT_LIMIT} results. Narrow the search to find more.
-            </p>
-          )}
+          <nav
+            aria-label="Pokédex pagination"
+            className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 bg-surface border border-line rounded-[var(--radius-card)] shadow-[var(--shadow-card)] px-4 py-3"
+          >
+            <Button
+              variant="secondary"
+              aria-label="Previous page"
+              disabled={page === 0}
+              onClick={() => handlePageChange(Math.max(page - 1, 0))}
+            >
+              Previous
+            </Button>
+
+            <div className="text-center">
+              <p className="text-sm font-semibold text-ink m-0">
+                Page {page + 1}
+                {total !== null ? ` of ${Math.max(1, Math.ceil(total / PAGE_SIZE))}` : ''}
+              </p>
+              {total !== null && (
+                <p className="text-xs text-ink-muted m-0">
+                  Showing {page * PAGE_SIZE + 1}-{page * PAGE_SIZE + pokemonList.length} of {total}
+                </p>
+              )}
+            </div>
+
+            <Button
+              variant="secondary"
+              aria-label="Next page"
+              disabled={
+                total !== null
+                  ? (page + 1) * PAGE_SIZE >= total
+                  : pokemonList.length < PAGE_SIZE
+              }
+              onClick={() => handlePageChange(page + 1)}
+            >
+              Next
+            </Button>
+          </nav>
         </section>
       )}
     </div>
