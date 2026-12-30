@@ -94,9 +94,8 @@ describe('Pokedex page', () => {
     expect(screen.getByText('320')).toBeInTheDocument();
     expect(screen.getByText('534')).toBeInTheDocument();
     expect(screen.getAllByRole('meter', { name: 'HP' })).toHaveLength(2);
-    expect(
-      screen.queryByText(/Showing the first 100 results/i)
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
   });
 
   it('changing the type filter issues a debounced request with type param', async () => {
@@ -189,19 +188,177 @@ describe('Pokedex page', () => {
     expect(inTeamBtn).toBeDisabled();
   });
 
-  it('shows the "first 100 results" note only when list length reaches 100', async () => {
-    const hundredMons = Array.from({ length: 100 }, (_, i) => makePokemon(i + 1));
+  it('paginates with X-Total-Count: Next requests skip=60 and pager text uses header total', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const seenSkips: Array<string | null> = [];
+
     server.use(
-      http.get('*/api/pokemon', () => HttpResponse.json(hundredMons))
+      http.get('*/api/pokemon', ({ request }) => {
+        const url = new URL(request.url);
+        const skip = url.searchParams.get('skip');
+        const limit = Number(url.searchParams.get('limit') ?? '60');
+        seenSkips.push(skip);
+        const skipNum = Number(skip ?? '0');
+        const totalCount = 125;
+        const count = Math.max(0, Math.min(limit, totalCount - skipNum));
+        const rows = Array.from({ length: count }, (_, i) => makePokemon(skipNum + i + 1));
+        return HttpResponse.json(rows, {
+          headers: { 'X-Total-Count': String(totalCount) },
+        });
+      })
     );
 
     renderPokedex();
 
-    await waitFor(() => {
-      expect(
-        screen.getByText('Showing the first 100 results. Narrow the search to find more.')
-      ).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
     });
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+      expect(screen.getByText('Showing 1-60 of 125')).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    const nextBtn = screen.getByRole('button', { name: 'Next page' });
+    expect(nextBtn).not.toBeDisabled();
+
+    fireEvent.click(nextBtn);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+
+    await waitFor(() => {
+      expect(seenSkips).toContain('60');
+      expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+      expect(screen.getByText('Showing 61-120 of 125')).toBeInTheDocument();
+    });
+  });
+
+  it('resets page to 1 when search, type, or generation filter changes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const seenRequests: Array<{ skip: string | null; type: string | null; gen: string | null; search: string | null }> = [];
+
+    server.use(
+      http.get('*/api/pokemon', ({ request }) => {
+        const url = new URL(request.url);
+        const skip = url.searchParams.get('skip');
+        const type = url.searchParams.get('type');
+        const gen = url.searchParams.get('generation');
+        const search = url.searchParams.get('search');
+        seenRequests.push({ skip, type, gen, search });
+        const skipNum = Number(skip ?? '0');
+        const rows = Array.from({ length: 60 }, (_, i) => makePokemon(skipNum + i + 1));
+        return HttpResponse.json(rows, {
+          headers: { 'X-Total-Count': '180' },
+        });
+      })
+    );
+
+    renderPokedex();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    });
+
+    // Type filter resets page
+    fireEvent.change(screen.getByRole('combobox', { name: /filter by pokémon type/i }), {
+      target: { value: 'fire' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+      expect(seenRequests).toContainEqual({ skip: '0', type: 'fire', gen: null, search: null });
+    });
+
+    // Advance to page 2 again, then verify generation filter resets page
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('combobox', { name: /filter by generation/i }), {
+      target: { value: '2' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+      expect(seenRequests).toContainEqual({ skip: '0', type: 'fire', gen: '2', search: null });
+    });
+
+    // Advance to page 2 again, then verify search resets page
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: /search pokémon by name/i }), {
+      target: { value: 'pika' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+      expect(seenRequests).toContainEqual({ skip: '0', type: 'fire', gen: '2', search: 'pika' });
+    });
+  });
+
+  it('works cleanly when X-Total-Count header is absent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fullPage = Array.from({ length: 60 }, (_, i) => makePokemon(i + 1));
+
+    server.use(
+      http.get('*/api/pokemon', ({ request }) => {
+        const url = new URL(request.url);
+        const skip = Number(url.searchParams.get('skip') ?? '0');
+        return HttpResponse.json(skip === 0 ? fullPage : [makePokemon(61)]);
+      })
+    );
+
+    renderPokedex();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 1')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/ of /i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Showing /i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).not.toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(550);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 2')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
   it('renders empty state and Clear filters resets all three filters', async () => {

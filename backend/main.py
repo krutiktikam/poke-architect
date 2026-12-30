@@ -1,7 +1,7 @@
 import os
 import logging
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.orm import Session
@@ -44,7 +44,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["*", "ETag", "Cache-Control"]
+    expose_headers=["*", "ETag", "Cache-Control", "X-Total-Count"]
 )
 
 # Log the final list of allowed origins – useful for debugging startup.
@@ -190,11 +190,13 @@ def read_root():
 
 @app.get("/api/pokemon", response_model=List[PokemonBase])
 def get_pokemon(
-    db: Session = Depends(get_db), 
-    limit: int = 250, 
+    response: Response,
+    db: Session = Depends(get_db),
+    limit: int = Query(250, ge=1, le=1100),
+    skip: int = Query(0, ge=0),
     search: Optional[str] = None,
     type: Optional[str] = None,
-    generation: Optional[int] = None
+    generation: Optional[int] = None,
 ):
     try:
         query = db.query(Pokemon)
@@ -204,7 +206,9 @@ def get_pokemon(
             query = query.filter((Pokemon.type1 == type) | (Pokemon.type2 == type))
         if generation:
             query = query.filter(Pokemon.generation == generation)
-        return query.limit(limit).all()
+        total = query.count()
+        response.headers["X-Total-Count"] = str(total)
+        return query.order_by(Pokemon.id).offset(skip).limit(limit).all()
     except Exception as e:
         logger.exception("POKEMON ROUTE ERROR", exc_info=e)
         raise HTTPException(status_code=500, detail="Database query failed")

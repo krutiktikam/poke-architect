@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Added deterministic `ORDER BY id`, `skip`/`limit` validation, and `X-Total-Count` response header (CORS-exposed) to `GET /api/pokemon`, plus pagination controls using `X-Total-Count` (with graceful headerless fallback) in `Pokedex` (`PAGE_SIZE = 60`) and `Compendium` `EntityList` (`compendium-v2` cache key)
 - Replaced top `Header` with retractable left `Sidebar` (desktop/tablet, `z-[45]`, right-end upward selector menus) and `MobileTopBar` + left `Drawer` (mobile), tokenized `GameVersionSelector` and `VisualQualityToggle` with `placement`/`compact`/`labelMode` props and viewport-clamped menus, centered `TeamDock` and `ServerStatusNotice` on the main content region, and switched `Builder`/`Pokedex` grids to Tailwind `@container` queries
 - Rebuilt `Pokedex.tsx` view layer using theme tokens (`DexCard`, `StatBar`, `SearchField`, `SelectField`) with dark-theme type tint support, error/retry panel and `TeamDock` bottom padding clearance, and disabled `HeroBackground` rendering in light theme (with safe dark fallback outside `ThemeProvider`)
 - Japan-only game releases are labeled '(Japan)' in /api/versions so the game dropdown no longer shows duplicate Red/Blue entries
