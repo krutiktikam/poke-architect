@@ -9,10 +9,11 @@ Read .agent/MEMORY.md and the newest 5 entries of .agent/ERRORS.md before anythi
 
 ## Verify
 - One command: `.\check.ps1` (runs every check below). If it still says "not configured", ask me; do not guess commands.
-- Checks it runs: TODO (list them here, each with the file it comes from)
+- Checks it runs: backend pytest (tests/), frontend vitest (npm test in frontend/package.json), frontend build (tsc -b && vite build). Lint is not a gate: eslint has 31 errors in unrelated files, so do not fix lint inside other tasks.
+- Run .\check.ps1 before every commit. The pre-commit hook only scans for secrets and private files; it does not run the checks.
 
 ## Evidence for review
-- TODO: what a reviewer looks at instead of reading code (test output, screenshots, annotated frames, a results table).
+- Raw pytest and vitest output from check.ps1. For API or caching changes, response headers from curl.exe -s -D - -o NUL against the live URL. For UI changes, a screenshot of the page.
 
 <!-- GLOBAL-RULES:START -->
 ## Global rules (synced from _playbook; edit them there, not here)
@@ -33,4 +34,5 @@ Read .agent/MEMORY.md and the newest 5 entries of .agent/ERRORS.md before anythi
 
 ## Project-specific rules
 - Model state so impossible combinations cannot exist (enums or Literal types, not pairs of booleans).
-- (add only rules that apply to this project alone; prefer a check to a rule)
+- Never run request loops or repeated curls against https://poke-architect.onrender.com; the free instance has limited hours.
+- Do not edit .github/workflows/keep_alive.yml or the UptimeRobot setup without asking.
