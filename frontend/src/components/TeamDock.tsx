@@ -20,21 +20,21 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
     <motion.div
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed bottom-4 left-[calc(var(--sidebar-w,0px)+(100vw-var(--sidebar-w,0px))/2)] -translate-x-1/2 w-[90%] max-w-[480px] z-40"
+      className="fixed bottom-4 left-[calc(var(--sidebar-w,0px)+(100vw-var(--sidebar-w,0px))/2)] -translate-x-1/2 w-[90%] max-w-[480px] lg:max-w-[760px] z-40"
     >
-      <div className="bg-white/[0.03] backdrop-blur-3xl border border-white/10 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.5)] rounded-[36px] p-4 md:p-6 overflow-visible relative">
+      <div className="bg-white/[0.03] backdrop-blur-3xl border border-white/10 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.5)] rounded-[36px] p-4 lg:p-6 overflow-visible relative">
         {/* Subtle Inner Glow */}
         <div className="absolute inset-0 bg-gradient-to-t from-indigo-500/5 to-transparent pointer-events-none rounded-[36px]" />
 
-        <div className="relative z-10 flex flex-col md:flex-row gap-4 items-center">
+        <div className="relative z-10 flex flex-col lg:flex-row gap-4 items-center">
           {/* Slots Container */}
-          <div className="flex-grow flex justify-between gap-2.5 w-full md:w-auto px-1">
+          <div className="flex-grow flex justify-between gap-2.5 w-full lg:w-auto px-1">
             {Array.from({ length: 6 }).map((_, index) => {
               const member = team[index];
               return (
                 <div
                   key={index}
-                  className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 md:w-18 md:h-18 rounded-2xl border transition-all duration-500 relative flex items-center justify-center group ${
+                  className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 lg:w-18 lg:h-18 rounded-2xl border transition-all duration-500 relative flex items-center justify-center group ${
                     member
                       ? 'border-indigo-500/30 bg-indigo-500/5 shadow-[0_0_20px_rgba(99,102,241,0.1)]'
                       : 'border-white/5 bg-white/5 border-dashed'
@@ -52,7 +52,7 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
                         <img
                           src={member.sprite_url}
                           alt={member.name}
-                          className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 object-contain drop-shadow-[0_0_12px_rgba(99,102,241,0.4)] group-hover:scale-110 transition-transform"
+                          className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 object-contain drop-shadow-[0_0_12px_rgba(99,102,241,0.4)] group-hover:scale-110 transition-transform"
                         />
 
                         {/* Map Pin Button on Team Slot */}
@@ -103,7 +103,7 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
           </div>
 
           {/* Action Area */}
-          <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-3 w-full lg:w-auto">
             <Link
               to={team.length > 0 ? '/analysis' : '#'}
               className={`group flex items-center justify-center gap-2 py-3 px-6 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all shadow-xl overflow-hidden relative ${
