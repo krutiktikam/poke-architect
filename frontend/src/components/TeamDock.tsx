@@ -1,6 +1,6 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import type { Pokemon } from '../types';
-import { X, ChevronRight, MapPin } from 'lucide-react';
+import { X, ChevronRight, MapPin, Trash2, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ObtainabilityBadge } from './Compendium/ObtainabilityBadge';
@@ -11,10 +11,19 @@ interface TeamDockProps {
   team: Pokemon[];
   onRemove: (id: number) => void;
   onAnalyze?: () => void;
+  onClear?: () => void;
 }
 
-const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
+const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove, onClear }) => {
   const [encounterPokemon, setEncounterPokemon] = useState<Pokemon | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const armed = confirmClear && team.length > 0;
+
+  useEffect(() => {
+    if (!confirmClear) return;
+    const timer = window.setTimeout(() => setConfirmClear(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [confirmClear]);
 
   return (
     <motion.div
@@ -103,7 +112,7 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
           </div>
 
           {/* Action Area */}
-          <div className="flex items-center gap-3 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full lg:w-auto">
             <Link aria-label="Analyze team"
               to={team.length > 0 ? '/analysis' : '#'}
               className={`group flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto sm:py-3 sm:px-6 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all shadow-xl overflow-hidden relative ${
@@ -123,6 +132,29 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove }) => {
               <span className="hidden sm:inline">ANALYZE</span>
               <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </Link>
+            {onClear && (
+              <button
+                type="button"
+                disabled={team.length === 0}
+                onClick={() => {
+                  if (!armed) {
+                    setConfirmClear(true);
+                    return;
+                  }
+                  onClear();
+                  setConfirmClear(false);
+                }}
+                aria-label={armed ? 'Confirm clear team' : 'Clear team'}
+                className={`flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto sm:py-3 sm:px-4 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all border active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none ${
+                  armed
+                    ? 'bg-red-500 text-white border-red-400 hover:bg-red-600'
+                    : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                }`}
+              >
+                {armed ? <Check size={14} /> : <Trash2 size={14} />}
+                <span className="hidden sm:inline">{armed ? 'SURE?' : 'CLEAR'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
