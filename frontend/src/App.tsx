@@ -36,7 +36,7 @@ axios.defaults.withCredentials = true;
 
 // Wrapper component to handle TeamDock visibility, data version watcher, and context
 export const AppContent: React.FC = () => {
-  const { team, removeFromTeam } = useTeam();
+  const { team, removeFromTeam, clearTeam } = useTeam();
   const { collapsed } = useSidebar();
 
   useEffect(() => {
@@ -101,6 +101,7 @@ export const AppContent: React.FC = () => {
       </div>
 
       <TeamDock
+        onClear={clearTeam}
         team={team}
         onRemove={removeFromTeam}
         onAnalyze={() => {}}
