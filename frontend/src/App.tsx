@@ -74,7 +74,7 @@ export const AppContent: React.FC = () => {
       <div className="md:pl-[var(--sidebar-w)] transition-[padding] duration-[var(--duration-normal)] ease-[var(--ease-out)] motion-reduce:transition-none">
         <MobileTopBar />
 
-        <main id="main-content" tabIndex={-1} className="relative z-10 pb-32 outline-none">
+        <main id="main-content" tabIndex={-1} className="relative z-10 pb-32 pr-[72px] outline-none sm:pr-0">
           <Routes>
             <Route path="/" element={<Builder />} />
             <Route path="/builder" element={<Builder />} />
