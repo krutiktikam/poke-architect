@@ -64,4 +64,12 @@ describe('TeamDock clear button', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear team' }));
     expect(onClear).not.toHaveBeenCalled();
   });
+
+  it('unarmed clear button uses theme tokens instead of translucent white classes', () => {
+    renderDock([member], vi.fn());
+    const button = screen.getByRole('button', { name: 'Clear team' });
+    expect(button.className).not.toContain('bg-white/');
+    expect(button.className).not.toContain('text-white/');
+    expect(button.className).not.toContain('border-white/');
+  });
 });
