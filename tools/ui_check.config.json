@@ -1,0 +1,100 @@
+{
+  "baseUrl": "http://localhost:5173",
+  "playwrightFrom": "frontend/node_modules/@playwright/test",
+  "devServer": {
+    "cwd": "frontend",
+    "command": "npm",
+    "args": [
+      "run",
+      "dev",
+      "--",
+      "--port",
+      "5173",
+      "--strictPort"
+    ]
+  },
+  "blockOrigins": [
+    "https://poke-architect.onrender.com"
+  ],
+  "themeKey": "pa-theme",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "settleMs": 800,
+  "seed": {
+    "poke-team": [
+      {
+        "id": 25,
+        "name": "pikachu",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23facc15' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3EP%3C/text%3E%3C/svg%3E"
+      },
+      {
+        "id": 6,
+        "name": "charizard",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23fb923c' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3EC%3C/text%3E%3C/svg%3E"
+      },
+      {
+        "id": 9,
+        "name": "blastoise",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2360a5fa' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3EB%3C/text%3E%3C/svg%3E"
+      },
+      {
+        "id": 3,
+        "name": "venusaur",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%234ade80' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3EV%3C/text%3E%3C/svg%3E"
+      },
+      {
+        "id": 94,
+        "name": "gengar",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23a78bfa' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3EG%3C/text%3E%3C/svg%3E"
+      },
+      {
+        "id": 143,
+        "name": "snorlax",
+        "sprite_url": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2394a3b8' stroke='%231f2937' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23111827'%3ES%3C/text%3E%3C/svg%3E"
+      }
+    ]
+  },
+  "api": {
+    "match": "**/api/**",
+    "default": [],
+    "stubs": {}
+  },
+  "checks": [
+    {
+      "name": "dock",
+      "type": "contain",
+      "route": "/pokedex",
+      "from": "button[aria-label=\"Clear team\"], button[aria-label=\"Confirm clear team\"]",
+      "closest": ".backdrop-blur-3xl",
+      "children": "a, button, .flex-grow > *",
+      "states": [
+        {
+          "name": "team"
+        },
+        {
+          "name": "armed",
+          "click": "button[aria-label=\"Clear team\"]"
+        }
+      ],
+      "contrast": {
+        "selector": "button[aria-label=\"Clear team\"]",
+        "min": 3,
+        "states": [
+          "team"
+        ]
+      }
+    },
+    {
+      "name": "analysis",
+      "type": "page",
+      "route": "/analysis"
+    },
+    {
+      "name": "analytics",
+      "type": "page",
+      "route": "/analytics"
+    }
+  ]
+}
