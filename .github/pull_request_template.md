@@ -7,6 +7,9 @@
 ## Evidence
 (Screenshots, test output or a results table that shows it works. Not a description.)
 
+## UI evidence (frontend changes only)
+(The SUMMARY line and any OVERFLOW, PAGE-SCROLL, OFFSCREEN, CLIPPED or LOW-CONTRAST lines from node tools\ui_check.mjs, before and after. Write n/a for non-UI changes.)
+
 ## Risk and rollback
 (What could break. How to undo: revert this PR.)
 

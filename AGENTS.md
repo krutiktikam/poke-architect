@@ -13,7 +13,7 @@ Read .agent/MEMORY.md and the newest 5 entries of .agent/ERRORS.md before anythi
 - Run .\check.ps1 before every commit. The pre-commit hook only scans for secrets and private files; it does not run the checks.
 
 ## Evidence for review
-- Raw pytest and vitest output from check.ps1. For API or caching changes, response headers from curl.exe -s -D - -o NUL against the live URL. For UI changes, a screenshot of the page.
+- Raw pytest and vitest output from check.ps1. For API or caching changes, response headers from curl.exe -s -D - -o NUL against the live URL. For UI changes, the SUMMARY line and any error lines from `node tools\ui_check.mjs --only NAME`, before and after, plus screenshots saved with --shots.
 
 <!-- GLOBAL-RULES:START -->
 ## Global rules (synced from _playbook; edit them there, not here)
@@ -30,9 +30,11 @@ Read .agent/MEMORY.md and the newest 5 entries of .agent/ERRORS.md before anythi
 10. **Comments.** Default to no code comments. Never write comments or markdown that justify a workaround; comments go stale and get trusted over the code.
 11. **Two strikes.** If your second fix for the same problem fails, stop. State the assumption you were relying on, test that assumption with a command, then continue.
 12. **Checks over prose.** When asked to prevent a mistake, propose a test, lint rule or hook first. Propose a new written rule only if none is possible.
+13. **UI changes.** For any change to layout, spacing, colour or responsive behaviour, run `node tools\ui_check.mjs --only NAME` before and after and paste the SUMMARY line and every OVERFLOW, PAGE-SCROLL, OFFSCREEN, CLIPPED, LOW-CONTRAST and PAGE-ERROR line. Errors must be 0. A described screenshot is not evidence. If the project has no tools\ui_check.mjs, say so and write "Not verified" for the layout.
 <!-- GLOBAL-RULES:END -->
 
 ## Project-specific rules
 - Model state so impossible combinations cannot exist (enums or Literal types, not pairs of booleans).
 - Never run request loops or repeated curls against https://poke-architect.onrender.com; the free instance has limited hours.
 - Do not edit .github/workflows/keep_alive.yml or the UptimeRobot setup without asking.
+- UI check: `node tools\ui_check.mjs --only dock` (run from the project root; always pass --only, because the analysis and analytics checks need fixtures that do not exist yet). It starts the dev server itself, stubs the API and blocks the live Render site. Errors must be 0 before and after a layout change. SMALL-TAP warnings must not increase. Settings: tools\ui_check.config.json.
