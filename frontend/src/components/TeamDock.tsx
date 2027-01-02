@@ -145,14 +145,14 @@ const TeamDock: React.FC<TeamDockProps> = ({ team, onRemove, onClear }) => {
                   setConfirmClear(false);
                 }}
                 aria-label={armed ? 'Confirm clear team' : 'Clear team'}
-                className={`flex items-center justify-center gap-2 w-11 h-11 sm:w-auto sm:h-auto sm:py-3 sm:px-4 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all border active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none ${
+                title={armed ? 'Confirm clear team' : 'Clear team'}
+                className={`flex items-center justify-center shrink-0 w-11 h-11 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all border active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:pointer-events-none ${
                   armed
                     ? 'bg-red-500 text-white border-red-400 hover:bg-red-600'
-                    : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                    : 'bg-panel text-ink-muted border-ink-muted hover:bg-card hover:text-ink'
                 }`}
               >
                 {armed ? <Check size={14} /> : <Trash2 size={14} />}
-                <span className="hidden sm:inline">{armed ? 'SURE?' : 'CLEAR'}</span>
               </button>
             )}
           </div>
